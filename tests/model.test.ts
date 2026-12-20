@@ -88,7 +88,7 @@ test("MCP lee un solo JSON por stdio y devuelve el aporte sin datos del recibo",
       }),
     );
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 15);
+    assert.equal(tools.length, 17);
     assert.ok(tools.every((t) => t.annotations?.readOnlyHint));
     for (const [name, value] of [
       ["resumen", "12.450"],

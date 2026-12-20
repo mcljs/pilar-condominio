@@ -130,7 +130,7 @@ export async function workspace(path: string) {
   }
   async function exportCase(
     s: Snapshot,
-    format: "json" | "pdf" | "revision" | "ficha",
+    format: "json" | "pdf" | "revision" | "ficha" | "carta",
     id?: string,
   ) {
     const filename =
@@ -144,7 +144,9 @@ export async function workspace(path: string) {
         ? "zip"
         : format === "ficha"
           ? "ficha.pdf"
-          : format);
+          : format === "carta"
+            ? "carta.pdf"
+            : format);
     const dest = join(out, filename);
     let bytes: Uint8Array | string;
     if (format === "json") bytes = JSON.stringify(s.file);
@@ -156,6 +158,13 @@ export async function workspace(path: string) {
         format === "ficha",
       );
       bytes = new Uint8Array(await blob.arrayBuffer());
+    } else if (format === "carta") {
+      const q = s.file.quotes.find((q) => q.id === (id || s.file.selected));
+      const letter = q?.letters?.at(-1);
+      if (!q || !letter)
+        throw Error("Esta oferta aún no tiene una carta de correcciones.");
+      const { letterPdf } = await import("../src/letter-pdf.ts");
+      bytes = await letterPdf(letter);
     } else {
       const q = s.file.quotes.find((q) => q.id === (id || s.file.selected));
       if (!q) throw Error("Elige una oferta.");

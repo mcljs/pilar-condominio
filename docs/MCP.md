@@ -43,11 +43,11 @@ El cliente también puede invocar los prompts `revisar_obra`, `segunda_ronda` y 
 | Uso | Nombres |
 | --- | --- |
 | Contexto y evaluación | `resumen`, `evaluar_expediente`, `solicitar_cotizacion` |
-| Fuentes y revisión | `extraer_cotizacion`, `comparar_presupuestos`, `revisar_ofertas`, `inspeccionar_oferta`, `consultar_fuente`, `comparar_rondas` |
+| Fuentes y revisión | `extraer_cotizacion`, `comparar_presupuestos`, `revisar_ofertas`, `inspeccionar_oferta`, `consultar_fuente`, `comparar_rondas`, `prechequear_cotizacion`, `verificar_carta` |
 | Distribución y borradores | `aporte`, `simular_materiales`, `preparar_documento` |
 | IA y finanzas en vivo | `analizar_con_ia`, `tasa_bcv`, `validar_pago_movil` |
 | Expedientes en modo de trabajo | `listar_expedientes`, `crear_expediente`, `crear_ejemplo`, `importar_expediente` |
-| Alcance en modo de trabajo | `leer_pliego`, `agregar_requisitos`, `guardar_cotizacion`, `registrar_respuesta`, `pedir_revision_humana` |
+| Alcance en modo de trabajo | `leer_pliego`, `agregar_requisitos`, `guardar_cotizacion`, `registrar_respuesta`, `pedir_revision_humana`, `emitir_carta` |
 | Fondos, sincronización y copias | `elegir_oferta`, `definir_porcentajes`, `sincronizar_subir`, `sincronizar_bajar`, `exportar_expediente` |
 
 ## Archivos y límites

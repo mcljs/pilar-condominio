@@ -3,6 +3,29 @@ const label = z.string().trim().min(1).max(120);
 const money = z.int().min(0).max(10_000_000_000);
 const date = z.iso.date();
 const unit = z.object({ name: label, bp: z.int().min(1).max(10000) });
+export const letterSchema = z.object({
+  format: z.literal("pilar-carta-1"),
+  id: z.uuid(),
+  date,
+  round: z.int().positive(),
+  kind: z.int().min(0).max(6),
+  provider: label,
+  demo: z.boolean(),
+  points: z
+    .array(
+      z.object({
+        rule: label,
+        request: z.string().trim().min(5).max(380),
+        reference: z
+          .string()
+          .regex(/^Pág\. \d+ · línea \d+$/)
+          .optional(),
+      }),
+    )
+    .min(1)
+    .max(15),
+});
+export type Letter = z.infer<typeof letterSchema>;
 const offer = z.object({
   id: label,
   name: label,
@@ -113,6 +136,7 @@ export const caseSchema = z.object({
   quotes: z.array(
     z.object({
       ...offer.shape,
+      letters: z.array(letterSchema).max(100).optional(),
       history: z.array(offer.extend({ saved: date })).optional(),
       revisions: z
         .array(
@@ -139,7 +163,10 @@ export const caseSchema = z.object({
         .enum(["Manual", "Pago Móvil", "Transferencia", "Efectivo"])
         .optional(),
       verified: z.enum(["manual", "vippo_sandbox", "vippo_live"]).optional(),
-      bank: z.string().regex(/^0\d{3}$/).optional(),
+      bank: z
+        .string()
+        .regex(/^0\d{3}$/)
+        .optional(),
       amountBs: z.number().positive().max(1e12).optional(),
       verificationNote: z.string().max(400).optional(),
     }),
@@ -260,6 +287,18 @@ export function breakdown(f: FileCase) {
 export function validate(value: unknown) {
   const f = caseSchema.parse(value);
   const { quote, rows } = breakdown(f);
+  for (const q of f.quotes) {
+    const rounds = new Set<number>();
+    for (const l of q.letters ?? []) {
+      if (
+        l.round > (q.history?.length ?? 0) + 1 ||
+        rounds.has(l.round) ||
+        new Set(l.points.map((p) => p.rule)).size !== l.points.length
+      )
+        throw Error("Revisa las cartas y sus rondas.");
+      rounds.add(l.round);
+    }
+  }
   if (
     f.allocation === "project" &&
     (f.units.length !== 1 || f.units[0].name !== "Proyecto")

@@ -13,6 +13,8 @@ import {
   ClipboardList,
   Sparkles,
   Send,
+  FileCheck2,
+  ExternalLink,
 } from "lucide-react";
 import {
   inspect,
@@ -26,10 +28,17 @@ import {
   type Finding,
 } from "./inspection.ts";
 import { cases } from "./review.ts";
-import { usd, total, type Quote, type FileCase } from "./model.ts";
+import { usd, total, type Quote, type FileCase, type Letter } from "./model.ts";
 import { Message } from "./quote.tsx";
 import { apiProviderSubmit } from "./sync.ts";
 import { aiInspectOffer } from "./ai.ts";
+import {
+  backcheck,
+  issueLetter,
+  locateCitation,
+  suggestedPoints,
+} from "./corrections.ts";
+import { letterPdf } from "./letter-pdf.ts";
 import "./revision.css";
 type Props = {
   f: FileCase;
@@ -455,6 +464,32 @@ function Checks(props: OfferProps) {
               ))}
             </ul>
           )}
+          {aiRes.analysis.itemAssessments.length > 0 && (
+            <details>
+              <summary>
+                Ver detalle por punto ({aiRes.analysis.itemAssessments.length})
+              </summary>
+              <div className="aiFindings">
+                {aiRes.analysis.itemAssessments.map((a) => {
+                  const ref = locateCitation(q, a.citation);
+                  return (
+                    <div className="aiFinding" key={a.id}>
+                      <div className="between">
+                        <b>{a.id}</b>
+                        <span className="flag">{a.status}</span>
+                      </div>
+                      <p>{a.rationale}</p>
+                      {a.citation && (
+                        <small>
+                          {ref ? `${ref} · ` : ""}«{a.citation}»
+                        </small>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </details>
+          )}
         </div>
       )}
       <p>
@@ -581,7 +616,317 @@ function Documents({ f, q }: OfferProps) {
     </section>
   );
 }
-const panels = [Checks, Exchange, History, Documents];
+function downloadBytes(bytes: Uint8Array, name: string) {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  const url = URL.createObjectURL(
+    new Blob([copy], { type: "application/pdf" }),
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+
+function LetterBackcheck({
+  f,
+  q,
+  letter,
+  store,
+}: OfferProps & { letter: Letter }) {
+  const check = backcheck(f, q, letter);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function downloadPdf() {
+    setBusy(true);
+    setError("");
+    try {
+      const bytes = await letterPdf(letter);
+      downloadBytes(
+        bytes,
+        `Pilar-carta-${letter.id.slice(0, 8).toUpperCase()}-R${letter.round}.pdf`,
+      );
+    } catch {
+      setError("No se pudo generar el PDF de la carta.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function verifyPoint(rule: string, action: "verificar" | "reabrir") {
+    setBusy(true);
+    setError("");
+    try {
+      const note = (notes[rule] || "").trim();
+      await store(record(f, q, rule, action, note));
+      setNotes({ ...notes, [rule]: "" });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo registrar.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="letterBlock">
+      <div className="between">
+        <div>
+          <h3>
+            Carta {letter.id.slice(0, 8).toUpperCase()} · Ronda {letter.round} (
+            {letter.date})
+          </h3>
+          <small>
+            {check.verified} de {check.points.length} verificados · Total{" "}
+            {check.originalTotal} → {check.currentTotal}
+            {check.currentRound > check.round
+              ? ` · Comparando con Ronda ${check.currentRound}`
+              : ""}
+          </small>
+        </div>
+        <button
+          type="button"
+          className="btn"
+          disabled={busy}
+          onClick={downloadPdf}
+        >
+          <Download size={15} />
+          Descargar carta PDF
+        </button>
+      </div>
+      <progress max={check.points.length} value={check.verified} />
+      {check.points.map((pt) => (
+        <details className="point" key={pt.rule}>
+          <summary>
+            {pt.state === "Verificado" ? <CheckCircle2 /> : <CircleDashed />}
+            <span>
+              #{pt.number} · {pt.title}
+              <small>
+                {pt.reference || pt.previous?.ref || "Sin cita inicial"}
+                {pt.detail ? ` · ${pt.detail}` : ""}
+              </small>
+            </span>
+            <b className={pt.state === "Verificado" ? "flag ok" : "flag"}>
+              {pt.state}
+            </b>
+          </summary>
+          <div className="pointBody">
+            <strong>{pt.request}</strong>
+            <div className="diffPair">
+              <div>
+                <small>Antes (Ronda {letter.round})</small>
+                <p>
+                  {pt.previous
+                    ? `${pt.previous.ref} · ${pt.previous.text}`
+                    : "Sin mención en la versión inicial."}
+                </p>
+              </div>
+              <div>
+                <small>Ahora (Ronda {check.currentRound})</small>
+                <p>
+                  {pt.current
+                    ? `${pt.current.ref} · ${pt.current.text}`
+                    : "Sin evidencia en la oferta actual."}
+                </p>
+              </div>
+            </div>
+            {pt.log.map((l, i) => (
+              <p key={l.date + i}>
+                <b>
+                  {l.date} · {l.action}
+                </b>{" "}
+                · {l.note}
+              </p>
+            ))}
+            <label>
+              Respaldo de verificación
+              <textarea
+                rows={2}
+                maxLength={800}
+                value={notes[pt.rule] || ""}
+                onChange={(e) =>
+                  setNotes({ ...notes, [pt.rule]: e.target.value })
+                }
+                placeholder="Anota qué verificaste en la cotización actualizada…"
+              />
+            </label>
+            <div className="msgButtons">
+              {pt.canVerify ? (
+                <button
+                  type="button"
+                  className="btn green"
+                  disabled={busy}
+                  onClick={() => verifyPoint(pt.rule, "verificar")}
+                >
+                  Marcar verificado
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={busy}
+                  onClick={() => verifyPoint(pt.rule, "reabrir")}
+                >
+                  Reabrir punto
+                </button>
+              )}
+            </div>
+          </div>
+        </details>
+      ))}
+      {check.other.length > 0 && (
+        <small>
+          Otros puntos aún abiertos fuera de esta carta:{" "}
+          {check.other.join(" · ")}
+        </small>
+      )}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CorrectionsPanel(props: OfferProps) {
+  const { f, q, store, open } = props;
+  const r = inspect(f, q);
+  const suggestions = suggestedPoints(f, q);
+  const [selected, setSelected] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(suggestions.map((s) => [s.rule, s.selected])),
+  );
+  const [requests, setRequests] = useState<Record<string, string>>(() =>
+    Object.fromEntries(suggestions.map((s) => [s.rule, s.request])),
+  );
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const currentRoundHasLetter = !!q.letters?.some((l) => l.round === r.round);
+  const letters = [...(q.letters ?? [])].reverse();
+
+  async function emit() {
+    const chosen = suggestions
+      .filter((s) => selected[s.rule])
+      .map((s) => ({
+        rule: s.rule,
+        request: (requests[s.rule] || s.request).trim(),
+      }));
+    if (!chosen.length) {
+      setError("Selecciona al menos un punto para emitir la carta.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const next = issueLetter(f, q, chosen);
+      await store(next);
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : "No se pudo emitir la carta de correcciones.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="sheet letterPanel">
+      <div className="between">
+        <div>
+          <h2>Carta de correcciones y seguimiento</h2>
+          <small>
+            Emite una lista numerada fija para {q.name} (Ronda {r.round}) y
+            contrasta punto por punto cuando devuelva su oferta corregida.
+          </small>
+        </div>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => open("Editar presupuesto", q.id)}
+        >
+          <FileDiff size={15} />
+          Importar respuesta / Actualizar
+        </button>
+      </div>
+
+      {!currentRoundHasLetter && (
+        <div className="letterComposer">
+          <h3>Emitir carta para Ronda {r.round}</h3>
+          <p>
+            Marca los puntos que debe corregir o confirmar el proveedor. La
+            carta PDF incluirá sus citas de página y línea y un adjunto para que
+            el proveedor la verifique en{" "}
+            <Link to="/prechequeo">
+              Revisión previa <ExternalLink size={13} />
+            </Link>
+            .
+          </p>
+          <div className="letterChecklist">
+            {suggestions.map((s) => (
+              <div className="letterOption" key={s.rule}>
+                <label className="checkLine">
+                  <input
+                    type="checkbox"
+                    checked={!!selected[s.rule]}
+                    onChange={(e) =>
+                      setSelected({ ...selected, [s.rule]: e.target.checked })
+                    }
+                  />
+                  <b>{s.title}</b>
+                  <small>
+                    · {s.finding}
+                    {s.reference ? ` (${s.reference})` : ""}
+                  </small>
+                </label>
+                {selected[s.rule] && (
+                  <input
+                    aria-label={`Solicitud para ${s.title}`}
+                    maxLength={380}
+                    value={requests[s.rule] ?? s.request}
+                    onChange={(e) =>
+                      setRequests({ ...requests, [s.rule]: e.target.value })
+                    }
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="btn green"
+            disabled={busy}
+            onClick={emit}
+          >
+            <FileCheck2 size={16} />
+            {busy
+              ? "Emitiendo carta…"
+              : `Emitir carta de correcciones (Ronda ${r.round})`}
+          </button>
+          {error && (
+            <p role="alert" className="error">
+              {error}
+            </p>
+          )}
+        </div>
+      )}
+
+      {letters.length > 0 && (
+        <>
+          {!currentRoundHasLetter && <hr />}
+          {letters.map((l) => (
+            <LetterBackcheck key={l.id} {...props} letter={l} />
+          ))}
+        </>
+      )}
+    </section>
+  );
+}
+
+const panels = [Checks, Exchange, History, Documents, CorrectionsPanel];
 export function ReviewPage(props: Props) {
   const { f } = props;
   const [id, pick] = useState(
@@ -636,10 +981,15 @@ export function ReviewPage(props: Props) {
               "Consultar al proveedor",
               "Comparar versiones",
               "Documentos",
+              "Carta y seguimiento",
             ].map((label, i) => {
-              const Icon = [ScanText, MessagesSquare, FileDiff, ClipboardList][
-                i
-              ];
+              const Icon = [
+                ScanText,
+                MessagesSquare,
+                FileDiff,
+                ClipboardList,
+                FileCheck2,
+              ][i];
               return (
                 <button
                   key={label}

@@ -11,7 +11,13 @@ import {
 import { amount, extract, exclusion } from "./review.ts";
 import { usd, total, type FileCase, type Quote } from "./model.ts";
 import { aiExtractQuote } from "./ai.ts";
-export async function readBudget(file: File) {
+import {
+  checkReply,
+  saveReply,
+  checkedLetter,
+  type Reply,
+} from "./corrections.ts";
+export async function readDocument(file: File) {
   if (file.size > 10e6) throw Error("Elige un PDF de hasta 10 MB.");
   const pdf = await import("pdfjs-dist");
   pdf.GlobalWorkerOptions.workerSrc = (
@@ -28,6 +34,27 @@ export async function readBudget(file: File) {
     const doc = await task.promise;
     if (doc.numPages > 20)
       throw Error("Elige una cotización de hasta 20 páginas.");
+    const attachments = await doc.getAttachments();
+    for (const key of ["pilar-carta.json", "pilar-respuesta.json"] as const) {
+      const entry =
+        attachments instanceof Map
+          ? attachments.get(key)
+          : (
+              attachments as Record<
+                string,
+                { content?: Uint8Array | null }
+              > | null
+            )?.[key];
+      if (!entry) continue;
+      const data = entry.content ?? (await doc.getAttachmentContent(key));
+      if (!data) continue;
+      if (data.length > 180000) throw Error("El adjunto supera el límite.");
+      const input = JSON.parse(new TextDecoder().decode(data));
+      if (key === "pilar-carta.json") {
+        return { kind: "letter" as const, letter: checkedLetter(input) };
+      }
+      return { kind: "reply" as const, input: input as unknown };
+    }
     const lines = await Promise.all(
       Array.from({ length: doc.numPages }, async (_, n) => {
         const i = n + 1;
@@ -46,10 +73,18 @@ export async function readBudget(file: File) {
       throw Error(
         "El documento es muy extenso. Pega solo el texto de la cotización.",
       );
-    return source;
+    return { kind: "text" as const, source };
   } finally {
     await task.destroy();
   }
+}
+export async function readBudget(file: File) {
+  const doc = await readDocument(file);
+  if (doc.kind !== "text")
+    throw Error(
+      "El archivo debe ser una cotización o un pliego, no una carta de Pilar.",
+    );
+  return doc.source;
 }
 export function Message({
   value,
@@ -102,6 +137,7 @@ export function QuoteForm({
   close: () => void;
 }) {
   const q = f.quotes.find((x) => x.id === id);
+  const [reply, setReply] = useState<Reply>();
   const [source, setSource] = useState(q?.sourceText ?? "");
   const [v, set] = useState({
     name: q?.name ?? "",
@@ -116,9 +152,9 @@ export function QuoteForm({
   const [error, fail] = useState(""),
     [busy, wait] = useState(false),
     [hint, say] = useState("");
-  function read(text: string) {
+  function read(text: string, fallback = "") {
     const { bs, ...found } = extract(text);
-    set({ ...found, extra: "" });
+    set({ ...found, name: found.name || fallback, extra: "" });
     say(
       bs
         ? "Detecté bolívares. Ingresa los importes ya convertidos a USD."
@@ -143,7 +179,9 @@ export function QuoteForm({
       });
       if (d.note) setNote(d.note);
       const warn = d.warnings.length ? " · " + d.warnings.join(" ") : "";
-      say(`Sugerido por IA (${res.model}, moneda ${d.detectedCurrency}). Revisa los importes antes de guardar.${warn}`);
+      say(
+        `Sugerido por IA (${res.model}, moneda ${d.detectedCurrency}). Revisa los importes antes de guardar.${warn}`,
+      );
     } catch (e) {
       fail(
         e instanceof Error
@@ -205,7 +243,7 @@ export function QuoteForm({
         note,
         clarification: response.trim(),
       };
-      await save(saveOffer(f, item));
+      await save(reply ? saveReply(f, item, reply) : saveOffer(f, item));
     } catch (e) {
       fail(
         e instanceof Error && e.name !== "ZodError"
@@ -230,6 +268,7 @@ export function QuoteForm({
           rows={4}
           maxLength={24000}
           value={source}
+          readOnly={!!reply}
           onChange={(e) => {
             setSource(e.target.value);
             say("");
@@ -262,12 +301,23 @@ export function QuoteForm({
               wait(true);
               fail("");
               try {
-                const t = await readBudget(file);
+                const doc = await readDocument(file);
+                if (doc.kind === "letter")
+                  throw Error(
+                    "Abre esta carta en Revisión previa e importa aquí el PDF de respuesta.",
+                  );
+                const response =
+                  doc.kind === "reply" ? checkReply(doc.input, q) : undefined;
+                const t = doc.kind === "text" ? doc.source : response!.source;
+                setReply(response);
                 setSource(t);
-                read(t);
+                setNote("");
+                setResponse("");
+                read(t, q?.name);
               } catch (e) {
                 fail(
-                  e instanceof Error && e.message.startsWith("El")
+                  e instanceof Error &&
+                    /^(El|Esta|La respuesta|Abre)/.test(e.message)
                     ? e.message
                     : "No se pudo leer el PDF. Pega el texto o escribe los montos.",
                 );
@@ -300,6 +350,28 @@ export function QuoteForm({
         {hint ||
           "También puedes llenar los campos directamente. Los importes se registran en USD."}
       </small>
+      {reply && (
+        <div className="attention">
+          <b>Respuesta a la carta · Ronda {reply.round}</b>
+          <p>
+            Datos del adjunto. Confirma que el texto y los montos coinciden con
+            la oferta original. Revisa los adicionales por separado. Las
+            respuestas quedan por verificar.
+          </p>
+          {reply.answers.map((a, i) => (
+            <p key={a.rule}>
+              {i + 1}. {a.note}
+            </p>
+          ))}
+          <button
+            type="button"
+            className="back"
+            onClick={() => setReply(undefined)}
+          >
+            Descartar respuestas y editar texto
+          </button>
+        </div>
+      )}
       {field("name", "Proveedor", true)}
       <div className="fields">
         {field("price", "Precio base (USD)")}

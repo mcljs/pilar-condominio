@@ -58,7 +58,7 @@ test("MCP operativo por stdio, revisión humana, lectura de PDF, persistencia y 
     return error ? content[0].text : JSON.parse(content[0].text);
   }
   try {
-    assert.equal((await client.listTools()).tools.length, 29);
+    assert.equal((await client.listTools()).tools.length, 32);
     assert.equal((await client.listPrompts()).prompts.length, 3);
     assert.ok(
       (await client.readResource({ uri: "pilar://guia" })).contents.length,

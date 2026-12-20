@@ -13,6 +13,7 @@
     "test:guide": "node tests/guide.mjs",
     "test:revision": "node tests/revision.mjs",
     "test:platform": "node tests/collab-finance-ai.mjs",
+    "test:crossbeam": "node tests/crossbeam.mjs",
     "demo:mcp": "node server/demo.mjs"
   },
   "dependencies": {

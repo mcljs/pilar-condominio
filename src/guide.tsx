@@ -53,6 +53,7 @@ import { ScopePanel } from "./scope-panel.tsx";
 import { FundingCard } from "./funding-card.tsx";
 import { draft, inspect } from "./inspection.ts";
 import { ReviewPage, Provider, ReviewLink } from "./revision.tsx";
+import { PrecheckPage } from "./precheck.tsx";
 import { AiPanel } from "./ai-panel.tsx";
 import { aiDraftProposal } from "./ai.ts";
 import { apiFetchBcvRate } from "./finance.ts";
@@ -65,6 +66,7 @@ export const paths = [
   "/vecino",
   "/revision",
   "/responder",
+  "/prechequeo",
 ];
 type Open = (name: string, id?: string) => void;
 type Props = {
@@ -397,6 +399,12 @@ export function Start({ files, store }: Props) {
             </button>
           ))}
         </div>
+        <Link className="resume precheckLink" to="/prechequeo">
+          <FileText />
+          ¿Eres proveedor? Revisa tu cotización o responde una carta de
+          correcciones
+          <ChevronRight />
+        </Link>
       </section>
       {!!recent.length && (
         <section className="examples">
@@ -1326,6 +1334,10 @@ export function Guide(props: Props) {
       <Nav open={open} binding={binding} onlineCount={onlineCount} />
       {path === "/" ? (
         <Start {...props} />
+      ) : path === "/prechequeo" ? (
+        <div className="journey wrap">
+          <PrecheckPage />
+        </div>
       ) : (
         <div className="journey wrap">
           <Steps path={path === "/revision" ? "/comparar" : path} f={f} />

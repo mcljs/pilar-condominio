@@ -1,4 +1,4 @@
-import { closest } from "./scope.ts";
+import { closest, compareRequirement } from "./scope.ts";
 import { z } from "zod";
 import {
   total,
@@ -206,7 +206,11 @@ export function documentLines(q: Quote) {
 }
 const excluded =
   /\b(?:no\s+(?:se\s+)?(?:inclu|contempla|cubre|aplica)|sin\s+|exclu|aparte|a cargo del cliente|por cuenta|adicional|no\s+ofrece)/i;
-function scan(q: Quote, kind: number, requirements: FileCase["requirements"]) {
+export function scan(
+  q: Quote,
+  kind: number,
+  requirements: FileCase["requirements"],
+) {
   const fragments = documentLines(q).flatMap(({ ref, text }) =>
     text
       .split(/[;!?]|[.](?:\s|$)|,\s*(?=no |sin |incluye )/i)
@@ -285,9 +289,11 @@ function scan(q: Quote, kind: number, requirements: FileCase["requirements"]) {
     if (owner === "especialista") finding = "Revisión técnica";
     if (owner === "equipo" && id !== "importe") {
       evidence = closest(title, fragments);
-      finding = evidence
-        ? "Coincidencia por revisar"
-        : "Sin referencia encontrada";
+      const numeric = compareRequirement(title, fragments);
+      if (numeric) evidence = numeric.evidence;
+      finding =
+        numeric?.finding ??
+        (evidence ? "Coincidencia por revisar" : "Sin referencia encontrada");
     }
     const log = (q.log ?? []).filter((x) => x.kind === kind && x.rule === id);
     const last = log.at(-1);
@@ -406,7 +412,7 @@ export function saveOffer(f: FileCase, next: Quote) {
       quotes: [...f.quotes, { ...next, ticket: crypto.randomUUID() }],
       selected: f.selected || next.id,
     });
-  const { history = [], revisions = [], ...snapshot } = old;
+  const { history = [], revisions = [], letters, ...snapshot } = old;
   const fields = [
     "name",
     "materials",
@@ -422,6 +428,7 @@ export function saveOffer(f: FileCase, next: Quote) {
   const date = today();
   return replaceQuote(f, {
     ...next,
+    letters,
     ticket: crypto.randomUUID(),
     log: [],
     history: [...history, { ...snapshot, saved: date }],
@@ -474,7 +481,10 @@ const ticket = z.object({
   kind: z.int().min(0).max(6),
   round: z.int().positive(),
   ids: z.array(z.string().max(40)).min(1).max(20),
-  room: z.string().regex(/^PIL-[A-Z0-9]{4}-[A-Z0-9]{4}$/).optional(),
+  room: z
+    .string()
+    .regex(/^PIL-[A-Z0-9]{4}-[A-Z0-9]{4}$/)
+    .optional(),
 });
 export function invitation(f: FileCase, q: Quote, room?: string) {
   const { kind, round, ask } = inspect(f, q);

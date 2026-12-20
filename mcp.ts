@@ -8,6 +8,12 @@ import { fetchBcvRate, validatePagoMovil } from "./server/finance.ts";
 import { runAuditCase } from "./server/ai-engine.ts";
 import { createRoom, pushRoom, readRoom } from "./server/sync-store.ts";
 import {
+  backcheck,
+  issueLetter,
+  precheck,
+  suggestedPoints,
+} from "./src/corrections.ts";
+import {
   blank,
   breakdown,
   parseUnits,
@@ -416,6 +422,38 @@ query(
   {},
   async ({ file }) => runAuditCase(file),
 );
+tool(
+  "prechequear_cotizacion",
+  "Revisa previamente una cotización (texto o PDF/TXT en entrada) por tipo de obra antes de enviarla, citando página y línea.",
+  {
+    ...source,
+    tipo: z
+      .int()
+      .min(0)
+      .max(6)
+      .describe(
+        "0=Bomba, 1=Ascensor, 2=Techo, 3=Sismo, 4=Otra, 5=Alumbrado, 6=Drenajes",
+      ),
+  },
+  async (a) => {
+    const text = await sourceText(a);
+    return precheck(text, a.tipo);
+  },
+);
+query(
+  "verificar_carta",
+  "Contrasta la carta de correcciones emitida contra la oferta actual punto por punto (antes vs. ahora).",
+  { ...offer, ronda: z.int().positive().optional() },
+  (s, a) => {
+    const q = quote(s, a.oferta);
+    const letter = a.ronda
+      ? q.letters?.find((l) => l.round === a.ronda)
+      : q.letters?.at(-1);
+    if (!letter)
+      throw Error("No hay una carta de correcciones emitida para esta oferta.");
+    return backcheck(s.file, q, letter);
+  },
+);
 if (ws) {
   tool(
     "sincronizar_subir",
@@ -723,12 +761,58 @@ if (ws) {
     true,
   );
   tool(
-    "exportar_expediente",
-    "Crea una copia privada en salida. PDF y JSON contienen datos del expediente. revision produce un ZIP de borradores y ficha un PDF financiero resumido.",
+    "emitir_carta",
+    "Emite una carta numerada de correcciones para la ronda actual de una oferta y guarda su PDF con adjunto en salida.",
     {
       ...mutation,
       ...offer,
-      formato: z.enum(["pdf", "json", "revision", "ficha"]),
+      puntos: z
+        .array(
+          z.object({
+            punto: name,
+            solicitud: z.string().trim().min(5).max(380),
+          }),
+        )
+        .min(1)
+        .max(15)
+        .optional()
+        .describe(
+          "Lista opcional de puntos. Si se omite usa los puntos abiertos del proveedor.",
+        ),
+    },
+    async (a) => {
+      const s = await get(a.expediente, a.version);
+      const q = quote(s, a.oferta);
+      const chosen = a.puntos?.length
+        ? a.puntos.map((p) => ({ rule: p.punto, request: p.solicitud }))
+        : suggestedPoints(s.file, q)
+            .filter((p) => p.selected)
+            .map((p) => ({ rule: p.rule, request: p.request }));
+      if (!chosen.length)
+        throw Error("No hay puntos abiertos del proveedor para emitir carta.");
+      const next = issueLetter(s.file, q, chosen);
+      const saved = await ws.put(next, s);
+      const exported = await ws.exportCase(saved, "carta", q.id);
+      const letter = saved.file.quotes
+        .find((x) => x.id === q.id)!
+        .letters!.at(-1)!;
+      return {
+        ...meta(saved),
+        carta: letter.id,
+        ronda: letter.round,
+        puntos: letter.points.length,
+        ...exported,
+      };
+    },
+    true,
+  );
+  tool(
+    "exportar_expediente",
+    "Crea una copia privada en salida. PDF y JSON contienen datos del expediente, revision produce un ZIP de borradores, ficha un PDF financiero resumido y carta el PDF de la última carta de correcciones.",
+    {
+      ...mutation,
+      ...offer,
+      formato: z.enum(["pdf", "json", "revision", "ficha", "carta"]),
     },
     async (a) =>
       ws.exportCase(await get(a.expediente, a.version), a.formato, a.oferta),

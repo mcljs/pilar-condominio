@@ -8,13 +8,11 @@ export function linesFrom(raw: string, source: string) {
   return raw
     .split("\f")
     .flatMap((page, i) =>
-      page
-        .split(/\r?\n/)
-        .map((text, j) => ({
-          text: text.trim(),
-          source:
-            source.slice(0, 100) + " · pág. " + (i + 1) + " · línea " + (j + 1),
-        })),
+      page.split(/\r?\n/).map((text, j) => ({
+        text: text.trim(),
+        source:
+          source.slice(0, 100) + " · pág. " + (i + 1) + " · línea " + (j + 1),
+      })),
     )
     .filter((x) => x.text.length >= 4);
 }
@@ -73,4 +71,67 @@ export function closest(text: string, lines: { ref: string; text: string }[]) {
     }
   }
   return match;
+}
+
+// Solo se comparan cantidades explícitas del mismo tipo y unidad.
+function quantity(text: string, type: "garantia" | "plazo" | "luminarias") {
+  const pattern =
+    type === "garantia"
+      ? /garant[ií]a[^\d.;]{0,36}?(\d{1,4})\s*(mes(?:es)?|años?)\b/gi
+      : type === "plazo"
+        ? /(?:plazo|entrega|ejecuci[oó]n)[^\d.;]{0,36}?(\d{1,4})\s*d[ií]as?\b/gi
+        : /(?<![\d.,])\b(\d{1,4})\s*luminarias?\b/gi;
+  const hits = [...text.matchAll(pattern)];
+  if (
+    hits.length !== 1 ||
+    /\d\s*(?:[.,/–-]|a|o)\s*\d|\b(?:sin|no|entre|hasta|aprox|desde)\b/i.test(
+      text,
+    )
+  )
+    return;
+  const [, n, unit] = hits[0];
+  return Number(n) * (/^año/i.test(unit || "") ? 12 : 1);
+}
+export function compareRequirement(
+  text: string,
+  lines: { ref: string; text: string }[],
+) {
+  for (const type of ["garantia", "plazo", "luminarias"] as const) {
+    const target = quantity(text, type);
+    if (!target) continue;
+    const mentions = lines.filter(
+      (l) =>
+        l.ref.startsWith("Pág.") &&
+        (type === "garantia"
+          ? /garant[ií]a/i
+          : type === "plazo"
+            ? /plazo|entrega|ejecuci[oó]n/i
+            : /luminaria/i
+        ).test(l.text),
+    );
+    if (mentions.length !== 1) continue;
+    const actual = quantity(mentions[0].text, type);
+    if (actual === undefined) continue;
+    const min = /m[ií]nim|al menos/i.test(text),
+      max = /m[aá]xim|a lo sumo/i.test(text);
+    const differs = min
+      ? actual < target
+      : max
+        ? actual > target
+        : actual !== target;
+    const unit =
+      type === "garantia" ? "meses" : type === "plazo" ? "días" : "luminarias";
+    return {
+      finding:
+        (differs ? "Diferencia" : "Valor compatible") +
+        " · " +
+        actual +
+        " " +
+        unit +
+        " frente a " +
+        (min ? "un mínimo de " : max ? "un máximo de " : "") +
+        target,
+      evidence: { ref: mentions[0].ref, text: mentions[0].text.slice(0, 440) },
+    };
+  }
 }
