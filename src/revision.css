@@ -1,0 +1,278 @@
+.reviewLink {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 0 0 20px;
+  padding: 16px 22px;
+  border: 1px solid #c9ded6;
+  border-radius: 15px;
+  background: white;
+  color: #166653;
+}
+.reviewLink:hover {
+  border-color: #11966e;
+}
+.reviewLink span,
+.point summary span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.reviewLink small,
+.point small {
+  display: block;
+  font-weight: 470;
+  margin-top: 4px;
+}
+.reviewGrid {
+  display: grid;
+  grid-template-columns: minmax(265px, 31%) 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.reviewTabs,
+.pointBody,
+.meter {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.reviewTabs button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 10px;
+  padding: 12px 10px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 560;
+}
+.reviewTabs svg,
+.point svg {
+  width: 19px;
+  height: 19px;
+}
+.reviewTabs button[aria-pressed="true"],
+.reviewTabs button:hover,
+.meter {
+  background: #e8f6ee;
+  color: #146c55;
+}
+.meter {
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 13px;
+}
+.meter progress {
+  accent-color: #0a785c;
+  width: 100%;
+  height: 7px;
+  margin: 0;
+}
+.point {
+  border-top: 1px solid #e3e9e3;
+}
+.guide .point summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  cursor: pointer;
+  padding: 17px 0;
+  color: #16392f;
+  font-size: 15px;
+}
+.point summary:after {
+  content: "+";
+  font-size: 20px;
+}
+.point[open] summary:after {
+  content: "−";
+}
+.point .flag {
+  font-size: 12px;
+  font-weight: 570;
+  background: #fff3db;
+  color: #875313;
+  padding: 6px 9px;
+  border-radius: 7px;
+}
+.point .ok {
+  background: #e7f6ee;
+  color: #116145;
+}
+.pointBody {
+  padding: 0 0 20px 30px;
+  line-height: 1.55;
+}
+.pointBody blockquote {
+  margin: 0;
+  border-left: 3px solid #6cae94;
+  background: #f4f7f4;
+  padding: 10px 14px;
+  overflow-wrap: anywhere;
+}
+.reviewPage .sheet .paper {
+  max-height: 370px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.reviewPage .btn {
+  white-space: normal;
+  height: auto;
+  min-height: 43px;
+  padding-block: 10px;
+}
+.reviewPage .msgButtons {
+  flex-wrap: wrap;
+}
+.reviewPage .guideActions {
+  margin-bottom: 14px;
+}
+.provider .sheet {
+  margin-top: 24px;
+}
+@media (max-width: 830px) {
+  .reviewGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .reviewTabs {
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .reviewTabs button {
+    font-size: 13px;
+    padding: 10px 6px;
+  }
+  .reviewGrid .meter {
+    gap: 6px;
+    padding: 10px;
+  }
+  .guide .point summary {
+    font-size: 14px;
+    gap: 7px;
+  }
+  .point .flag {
+    font-size: 11px;
+    padding: 4px;
+  }
+  .point small {
+    font-size: 12px;
+  }
+  .pointBody {
+    padding-left: 0;
+  }
+  .reviewLink {
+    padding: 13px;
+    gap: 10px;
+  }
+  .reviewPage .between {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+.criteria {
+  display: grid;
+  gap: 14px;
+  padding: 18px 0 5px;
+  overflow-wrap: anywhere;
+}
+.criteria small,
+.scopeTable small {
+  display: block;
+  margin-top: 5px;
+  font-weight: 450;
+}
+.criteria .btn {
+  justify-self: start;
+}
+.criteriaLines {
+  display: grid;
+  gap: 12px;
+  max-height: 300px;
+  overflow: auto;
+}
+.criteria .checkLine {
+  align-items: flex-start;
+}
+.criteria .checkLine input {
+  flex-shrink: 0;
+}
+.scopeTable .overflow {
+  overflow: auto;
+  max-height: 540px;
+  margin-top: 15px;
+}
+.scopeTable th,
+.scopeTable td {
+  min-width: 175px;
+  max-width: 340px;
+  white-space: normal;
+  vertical-align: top;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+.scopeTable thead th {
+  position: sticky;
+  top: 0;
+  background: #e8f6ee;
+}
+.scopeTable b,
+.scopeTable a {
+  color: #116145;
+}
+.scopeTable .attentionText {
+  color: #90530e;
+}
+.lightingDemo {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 18px 22px;
+  margin-top: 20px;
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid #d0e4d5;
+  background: linear-gradient(95deg, #e6f3e9, #f3f5e7);
+  text-align: left;
+}
+.lightingDemo:hover {
+  border-color: #71ad92;
+  transform: translateY(-2px);
+}
+.lightingDemo svg {
+  color: #12755d;
+  width: 20px;
+}
+.lightingDemo svg:first-child {
+  color: #9c670d;
+  width: 42px;
+  height: 42px;
+  background: #fff5cf;
+  padding: 9px;
+  border-radius: 13px;
+}
+.lightingDemo span {
+  flex: 1;
+}
+.lightingDemo b {
+  font-size: 16px;
+  letter-spacing: -0.3px;
+}
+.lightingDemo small {
+  display: block;
+  line-height: 1.45;
+  margin-top: 4px;
+}
+@media (max-width: 620px) {
+  .lightingDemo {
+    padding: 13px;
+    gap: 11px;
+  }
+  .lightingDemo small {
+    font-size: 12px;
+  }
+}

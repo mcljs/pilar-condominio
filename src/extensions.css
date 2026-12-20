@@ -1,0 +1,297 @@
+.syncBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid #d4dedb;
+  background: #f5faf8;
+  color: #16493f;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.syncBadge.live {
+  background: #e6f6f0;
+  border-color: #9ed9c5;
+  color: #086857;
+}
+.syncBadge.warn {
+  background: #fef5e7;
+  border-color: #f3cc8c;
+  color: #8a5300;
+}
+.syncBadge svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.syncPanel,
+.syncActive,
+.syncBox,
+.syncIdentity,
+.aiPanel,
+.aiConfig,
+.aiReport,
+.aiFindings,
+.financeForm {
+  display: grid;
+  gap: 12px;
+}
+
+.syncPanel input[readonly] {
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: #f6f8f8;
+}
+
+.chipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef7f4;
+  color: #145044;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.chip i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #0e9f76;
+  display: inline-block;
+}
+
+.activityList {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.activityRow {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f7f9f9;
+  font-size: 13px;
+}
+.activityRow small {
+  color: #63706e;
+  font-size: 11.5px;
+}
+
+.conflictBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  margin: 0 0 14px;
+  border-radius: 12px;
+  background: #fef5e7;
+  border: 1px solid #f0c987;
+  color: #7a4700;
+  font-size: 14px;
+}
+
+.aiPanel {
+  margin-top: 16px;
+}
+.aiPanel h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.aiActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.aiConfig {
+  padding: 14px;
+  border-radius: 12px;
+  background: #f6f9f8;
+  border: 1px solid #dce5e2;
+}
+.aiSummary {
+  margin: 0;
+  line-height: 1.5;
+}
+.aiFinding {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #e2e8e6;
+  background: #fbfcfc;
+}
+.aiFinding p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: #3d4b49;
+}
+.riskBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.risk-bajo {
+  background: #e7f6ef;
+  color: #0b6e52;
+}
+.risk-medio {
+  background: #fef4e3;
+  color: #935700;
+}
+.risk-alto {
+  background: #fdecec;
+  color: #a61e22;
+}
+.sev {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.sev-alta {
+  background: #fdecec;
+  color: #a61e22;
+}
+.sev-media {
+  background: #fef4e3;
+  color: #935700;
+}
+.sev-baja {
+  background: #e7f6ef;
+  color: #0b6e52;
+}
+.aiQuestions ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+}
+
+.bcvBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f4f9f7;
+  border: 1px solid #d7e6e1;
+}
+.financeCard {
+  margin-top: 18px;
+  border: 1px solid #e3e8e6;
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+}
+.financeCard .head {
+  padding: 16px 20px;
+  border-bottom: 1px solid #eef2f1;
+}
+.financeCard .head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  margin: 0;
+}
+.financeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+.financeBox {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #e4eae8;
+  background: #fbfcfc;
+}
+.financeBox h3,
+.financeBox h4 {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.accountSummary {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #eef7f4;
+  font-size: 13.5px;
+}
+.accountSummary p {
+  margin: 4px 0 0;
+}
+.smsPreview,
+.vippoStatus {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f3f7f6;
+  border: 1px solid #d8e3e0;
+  font-size: 13.5px;
+}
+.vippoStatus.ok {
+  background: #e9f7f1;
+  border-color: #a9decb;
+  color: #0b5d47;
+}
+.smsPreview code {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #d8e3e0;
+  font-size: 13px;
+  word-break: break-word;
+}
+.payBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #e7f6ef;
+  color: #0c6b50;
+}
+.payBadge.sandbox {
+  background: #eef2ff;
+  color: #364fc7;
+}
+@media (max-width: 640px) {
+  .financeGrid {
+    grid-template-columns: 1fr;
+  }
+  .syncBadge span.hideSm {
+    display: none;
+  }
+}

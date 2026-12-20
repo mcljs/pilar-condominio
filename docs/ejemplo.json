@@ -1,0 +1,143 @@
+{
+  "id": "DEMO-01",
+  "name": "Residencias Los Cedros",
+  "place": "Caracas",
+  "date": "2026-12-19",
+  "demo": true,
+  "state": "En evaluación",
+  "damages": [
+    {
+      "id": "1",
+      "title": "Bomba de agua",
+      "place": "Cuarto de bombas",
+      "note": "La bomba dejó de funcionar y 20 apartamentos están sin agua.",
+      "priority": "Alta",
+      "date": "2026-12-19",
+      "image": ""
+    }
+  ],
+  "event": null,
+  "quotes": [
+    {
+      "id": "a",
+      "name": "Hidro Norte",
+      "materials": 78000,
+      "labor": 0,
+      "extra": 26000,
+      "revisions": [
+        {
+          "date": "2026-12-19",
+          "previous": 78000,
+          "current": 104000,
+          "reason": "Confirmación de costos adicionales por el proveedor"
+        }
+      ],
+      "days": 3,
+      "sourceText": "Proveedor: Hidro Norte\nTotal: $780. Plazo de 3 días. No incluye el traslado y la instalación. Garantía de 3 meses.",
+      "note": "No incluye el traslado y la instalación. El proveedor confirmó $260 adicionales. Garantía de 3 meses.",
+      "clarification": "El costo de el traslado y la instalación ya figura en adicionales."
+    },
+    {
+      "id": "b",
+      "name": "Bombas del Valle",
+      "materials": 67000,
+      "labor": 25000,
+      "days": 4,
+      "sourceText": "Proveedor: Bombas del Valle\nTotal: $920. Materiales: $670. Mano de obra: $250. Plazo de 4 días. Incluye el traslado y la instalación. Garantía de 6 meses por escrito.",
+      "note": "Incluye el traslado y la instalación. Garantía de 6 meses por escrito."
+    }
+  ],
+  "selected": "b",
+  "allocation": "equal",
+  "units": [
+    {
+      "name": "01",
+      "bp": 500
+    },
+    {
+      "name": "02",
+      "bp": 500
+    },
+    {
+      "name": "03",
+      "bp": 500
+    },
+    {
+      "name": "04",
+      "bp": 500
+    },
+    {
+      "name": "05",
+      "bp": 500
+    },
+    {
+      "name": "06",
+      "bp": 500
+    },
+    {
+      "name": "07",
+      "bp": 500
+    },
+    {
+      "name": "08",
+      "bp": 500
+    },
+    {
+      "name": "09",
+      "bp": 500
+    },
+    {
+      "name": "10",
+      "bp": 500
+    },
+    {
+      "name": "11",
+      "bp": 500
+    },
+    {
+      "name": "12",
+      "bp": 500
+    },
+    {
+      "name": "13",
+      "bp": 500
+    },
+    {
+      "name": "14",
+      "bp": 500
+    },
+    {
+      "name": "15",
+      "bp": 500
+    },
+    {
+      "name": "16",
+      "bp": 500
+    },
+    {
+      "name": "17",
+      "bp": 500
+    },
+    {
+      "name": "18",
+      "bp": 500
+    },
+    {
+      "name": "19",
+      "bp": 500
+    },
+    {
+      "name": "20",
+      "bp": 500
+    }
+  ],
+  "payments": [],
+  "notes": [],
+  "plan": {
+    "provider": "Plan propio",
+    "initial": 40,
+    "count": 3,
+    "interval": 14
+  },
+  "job": "Bomba de agua"
+}

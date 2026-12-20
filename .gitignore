@@ -1,0 +1,11 @@
+node_modules
+dist
+.vercel
+.env*
+!.env.example
+.playwright-cli
+test-results
+.DS_Store
+*.zip
+
+.pilar

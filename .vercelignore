@@ -1,0 +1,13 @@
+docs
+tests
+*.zip
+*.pdf
+*.mp4
+mcp.ts
+README.md
+.git
+.playwright-cli
+test-results
+
+server/demo.mjs
+.pilar

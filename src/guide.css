@@ -1,0 +1,913 @@
+.guide {
+  background: #fbfaf6;
+  color: #153933;
+  min-height: 100dvh;
+  --accent: #08765d;
+  --muted: #566962;
+  --line: #e0e5dd;
+  padding-bottom: 70px;
+}
+.wrap {
+  width: min(1190px, 88%);
+  margin: auto;
+}
+.guideNav {
+  border-bottom: 1px solid #dfe5dc;
+  background: #fffefa;
+}
+.guideNav .wrap,
+.guideNav button,
+.local,
+.attached,
+.attach,
+.exampleCard,
+.back,
+.caseHead,
+.panelLink,
+.steps,
+.steps > a,
+.steps > div,
+.steps span,
+.introNote,
+.msgButtons,
+.resume,
+.ask,
+.guideActions,
+.checkLine,
+.calcLine {
+  display: flex;
+  align-items: center;
+}
+.guideNav .wrap {
+  height: 78px;
+  gap: 24px;
+}
+.guideNav .brand,
+.narrow .brand {
+  padding: 0;
+  font-size: 30px;
+}
+.guideNav button,
+.panelLink,
+.back,
+.attach,
+.attached {
+  font-weight: 560;
+  gap: 8px;
+  font-size: 14px;
+  letter-spacing: -0.18px;
+}
+.guideNav button:hover,
+.back:hover,
+.attach:hover,
+.panelLink:hover {
+  color: #07906f;
+}
+.guideNav svg,
+.back svg,
+.panelLink svg,
+.attach svg,
+.resume svg {
+  width: 18px;
+  height: 18px;
+}
+.welcome {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(60px, 5.9vw, 100px) 0 56px;
+}
+.welcome:after {
+  content: "";
+  position: absolute;
+  inset: 0 -5% 0 -5%;
+  background: url(/caracas.jpg) right center/100% auto no-repeat;
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 35%,
+    black 60%,
+    black 96%,
+    transparent
+  );
+  z-index: -1;
+}
+.lead {
+  width: 52%;
+  max-width: 603px;
+}
+.welcome h1,
+.guideTitle h1,
+.narrow h1 {
+  font-size: clamp(38px, 4.21vw, 60px);
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+  font-weight: 670;
+}
+.welcome h1 span {
+  color: #098261;
+}
+.welcome .lead > p:not(.error) {
+  font-size: clamp(16px, 1.32vw, 19px);
+  margin-top: 22px;
+  line-height: 1.58;
+  max-width: 540px;
+  letter-spacing: -0.24px;
+  text-wrap: pretty;
+}
+.composer {
+  padding: 20px 16px 15px 21px;
+  border-radius: 19px;
+  box-shadow:
+    0 12px 34px #1539320a,
+    0 3px 8px #15393206;
+  border: 1px solid #cddbd1;
+  background: white;
+  margin-top: 27px;
+}
+.composer:focus-within {
+  border-color: #4e9d85;
+  box-shadow: 0 0 0 3px #07836715;
+}
+.composer textarea {
+  font-size: 16px;
+  letter-spacing: -0.2px;
+  padding: 0;
+  height: 68px;
+  resize: none;
+  border: 0;
+  outline: 0;
+  line-height: 1.55;
+}
+.composer textarea::placeholder {
+  color: #7a8987;
+}
+.upload {
+  cursor: pointer;
+  position: relative;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+.upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  padding: 0;
+}
+.upload:focus-within {
+  outline: 2px solid teal;
+}
+.attach {
+  color: #4f645e;
+}
+.attached img {
+  width: 38px;
+  height: 38px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.guide .btn {
+  height: 45px;
+  padding: 0 20px;
+  font-size: 14px;
+  border-radius: 10px;
+  gap: 10px;
+  font-weight: 590;
+}
+.guide .btn.green {
+  background: #087a60;
+}
+.guide .btn.green:hover {
+  background: #06614d;
+}
+.guide .btn svg {
+  width: 18px;
+  height: 18px;
+}
+.guide .composer .btn {
+  padding: 0 22px;
+  gap: 17px;
+}
+.local {
+  margin: 15px 0 0 2px;
+  font-size: 12.5px;
+  gap: 7px;
+  color: #657770;
+}
+.local svg {
+  width: 14px;
+  height: 14px;
+}
+.examples {
+  border-top: 1px solid #dfe4db;
+  padding: 32px 0 26px;
+}
+.examples h2 {
+  font-size: 24px;
+  letter-spacing: -0.8px;
+}
+.examples p,
+.guideTitle p,
+.narrow > p {
+  font-size: 15px;
+  margin-top: 7px;
+}
+.exampleGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 19px;
+  margin-top: 22px;
+}
+.exampleCard,
+.resume,
+.sheet,
+.insight,
+.brief {
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 2px 4px #1d392e04;
+}
+.exampleCard {
+  padding: 20px 19px;
+  gap: 18px;
+  text-align: left;
+  justify-content: space-between;
+}
+.exampleCard img {
+  width: 24%;
+  max-width: 84px;
+  mix-blend-mode: multiply;
+}
+.exampleCard span {
+  flex: 1;
+}
+.exampleCard b {
+  font-size: 16px;
+  letter-spacing: -0.36px;
+  font-weight: 650;
+}
+.exampleCard small {
+  margin-top: 5px;
+  line-height: 1.35;
+}
+.exampleCard svg,
+.resume svg:last-of-type {
+  width: 19px;
+  color: var(--accent);
+  margin-left: auto;
+}
+.exampleCard:hover,
+.resume:hover {
+  background: #f2f9f5;
+  border-color: #8bb6a3;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px #203b3110;
+}
+.resume {
+  gap: 13px;
+  margin: 13px 0;
+  padding: 16px;
+  text-align: left;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.journey {
+  max-width: 1040px;
+}
+.caseHead {
+  padding-top: 25px;
+  font-weight: 560;
+  font-size: 14px;
+  gap: 13px;
+  overflow-wrap: anywhere;
+}
+.caseHead > span:not(.mode) {
+  min-width: 0;
+  max-width: 45%;
+}
+.panelLink,
+.back {
+  color: var(--accent);
+  width: fit-content;
+}
+.caseHead .back {
+  color: var(--muted);
+}
+.steps {
+  width: 100%;
+  gap: 12px;
+  margin: 26px auto 0;
+  border-block: 1px solid #dde5dd;
+  padding: 15px 0;
+}
+.steps > a,
+.steps > div {
+  font-size: 14px;
+  gap: 9px;
+  font-weight: 560;
+  color: #65756e;
+}
+.steps > * + *:before {
+  content: "";
+  width: clamp(25px, 6vw, 90px);
+  height: 1px;
+  background: #d5dfd8;
+  margin-right: 5px;
+}
+.steps span {
+  border-radius: 50%;
+  background: #e6ebe5;
+  width: 26px;
+  height: 26px;
+  justify-content: center;
+  font-size: 12px;
+}
+.steps .now,
+.steps .done {
+  color: var(--accent);
+}
+.steps .now span {
+  background: var(--accent);
+  color: #fff;
+}
+.steps .done span {
+  background: #d1eee0;
+}
+.narrow {
+  width: min(93%, 620px);
+  padding-top: 40px;
+  margin: auto;
+}
+.narrow h1,
+.guideTitle h1 {
+  font-size: clamp(30px, 3.2vw, 44px);
+  margin-top: 30px;
+  letter-spacing: -0.045em;
+}
+.narrow > p,
+.guideTitle {
+  margin-bottom: 24px;
+}
+.guide .sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  padding: 26px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sheet h2 {
+  font-size: 20px;
+}
+.sheet p,
+.sheet small {
+  line-height: 1.58;
+}
+.sheet hr {
+  margin: 4px 0;
+}
+.sheet label,
+.quote-form label {
+  font-size: 14px;
+}
+.introNote {
+  gap: 13px;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  background: #f3f7f4;
+  border-radius: 10px;
+  padding: 14px;
+}
+.introNote img {
+  height: 66px;
+  width: 66px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.guidetitle p {
+  font-size: 16px;
+}
+.insight {
+  display: flex;
+  gap: 13px;
+  background: #e7f5ed;
+  border-color: #cce5d8;
+  padding: 19px 22px;
+  margin: 18px 0 21px;
+  line-height: 1.5;
+  color: #116145;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.insight p {
+  margin-top: 3px;
+  color: #41715f;
+}
+.brief {
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  background: #fffefa;
+}
+.guide summary,
+.unitEditor summary,
+dialog summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 560;
+}
+.guide details p,
+.guide details img,
+.brief button {
+  margin-top: 12px;
+}
+.brief img {
+  width: auto;
+  max-width: 100%;
+  height: 160px;
+}
+.offerGrid,
+.splitGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 19px;
+}
+.guide .offer {
+  gap: 13px;
+}
+.offer.picked {
+  border: 1.5px solid #118567;
+  box-shadow: 0 0 0 2px #c6eddf;
+}
+.sum {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 34px;
+  letter-spacing: -1.5px;
+  font-weight: 660;
+  flex-wrap: wrap;
+  margin-bottom: 2px;
+}
+.sum small {
+  letter-spacing: 0;
+  font-weight: 480;
+}
+.calcLine {
+  justify-content: space-between;
+  font-size: 14px;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e9eeea;
+}
+.calcLine b {
+  color: #173e34;
+}
+.guide .selectOffer {
+  width: 100%;
+  margin-top: auto;
+}
+.selectOffer.selected {
+  background: #e5f6ee;
+  border-color: #d2f0e2;
+  color: var(--accent);
+}
+.ask,
+.attention {
+  background: #fff5e3;
+  color: #7a4c13;
+  line-height: 1.45;
+  gap: 10px;
+  font-weight: 510;
+  border-radius: 10px;
+  text-align: left;
+  padding: 13px 14px;
+}
+.ask svg {
+  width: 18px;
+  height: 18px;
+}
+.ask svg:last-child {
+  margin-left: auto;
+}
+.ask:hover {
+  background: #ffedca;
+}
+.guideActions {
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+.next {
+  margin-left: auto;
+}
+.paper {
+  padding: 18px;
+  background: #f5f8f6;
+  border-radius: 10px;
+}
+.msgButtons {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.guide .msgButtons .btn {
+  flex: 1;
+  padding: 0 12px;
+}
+.guide .firstOffer {
+  max-width: 760px;
+}
+.unitTotal {
+  padding: 21px;
+  border-radius: 13px;
+  background: #e8f5ee;
+}
+.unitTotal strong {
+  font-size: 35px;
+  letter-spacing: -1.2px;
+}
+.unitTotal strong span {
+  font-size: 16px;
+  font-weight: 550;
+  letter-spacing: 0;
+}
+.unitEditor {
+  max-height: 40vh;
+  overflow: auto;
+}
+.unitEditor > div {
+  display: grid;
+  align-items: end;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 9px;
+  margin-bottom: 8px;
+}
+.checkLine {
+  flex-direction: row;
+  gap: 8px;
+}
+.checkLine input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+}
+.guide .error {
+  margin-top: 12px;
+}
+.guide .btn:disabled:not(.selected),
+.quote-form .btn:disabled {
+  opacity: 0.6;
+}
+.guide small,
+.guide p,
+.guide .sum {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1120px) {
+  .wrap {
+    width: 92%;
+  }
+  .welcome:after {
+    inset: 0 -3% 0 -3%;
+    background-size: 112% auto;
+    background-position: left center;
+    mask-image: linear-gradient(
+      90deg,
+      transparent 40%,
+      black 62%,
+      black 92%,
+      transparent
+    );
+  }
+  .lead {
+    width: 55%;
+  }
+  .exampleCard {
+    gap: 11px;
+    padding: 14px;
+  }
+  .exampleCard b {
+    font-size: 14px;
+  }
+  .exampleCard small {
+    font-size: 12px;
+  }
+  .exampleGrid {
+    gap: 12px;
+  }
+  .welcome {
+    padding: 49px 0 38px;
+  }
+}
+@media (max-width: 820px) {
+  .guideNav .wrap {
+    height: 65px;
+    gap: 16px;
+  }
+  .welcome h1 {
+    font-size: 38px;
+  }
+  .lead {
+    width: 62%;
+  }
+  .welcome:after {
+    background-size: auto 78%;
+    background-position: 56% 15%;
+    inset: 0;
+    mask-image: linear-gradient(
+      90deg,
+      transparent 45%,
+      black 75%,
+      transparent 100%
+    );
+  }
+  .exampleGrid,
+  .splitGrid,
+  .offerGrid {
+    grid-template-columns: 1fr;
+  }
+  .exampleCard img {
+    width: 68px;
+  }
+  .exampleCard b {
+    font-size: 16px;
+  }
+  .exampleCard small {
+    font-size: 13px;
+  }
+  .exampleCard {
+    gap: 17px;
+    padding: 12px 18px;
+  }
+  .guide .sheet {
+    padding: 21px;
+  }
+  .steps > * + *:before {
+    width: 35px;
+  }
+}
+@media (max-width: 620px) {
+  .guide {
+    padding-bottom: 40px;
+  }
+  .wrap,
+  .narrow {
+    width: calc(100% - 36px);
+  }
+  .guideNav .wrap {
+    gap: 13px;
+    height: 64px;
+  }
+  .guideNav .brand {
+    font-size: 25px;
+    gap: 5px;
+  }
+  .guideNav .brand img {
+    width: 29px;
+  }
+  .guideNav button {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .guideNav button span {
+    display: none;
+  }
+  .welcome {
+    padding: 0 0 25px;
+  }
+  .welcome:after {
+    display: none;
+  }
+  .welcome:before {
+    content: "";
+    display: block;
+    height: clamp(156px, 44vw, 230px);
+    background: url(/caracas.jpg) right center/auto 104% no-repeat;
+    mix-blend-mode: multiply;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      black 17%,
+      black 96%,
+      transparent
+    );
+    margin: 10px auto 8px;
+  }
+  .lead {
+    width: 100%;
+  }
+  .welcome h1 {
+    font-size: clamp(30px, 8.65vw, 43px);
+    line-height: 1.1;
+    letter-spacing: -0.05em;
+  }
+  .welcome .lead > p:not(.error) {
+    font-size: 15px;
+    line-height: 1.5;
+    margin-top: 13px;
+  }
+  .composer {
+    margin-top: 18px;
+    border-radius: 16px;
+    padding: 15px 13px 12px;
+  }
+  .composer textarea {
+    font-size: 15px;
+    height: 70px;
+  }
+  .guide .btn,
+  .guide .composer .btn {
+    height: 43px;
+    padding: 0 14px;
+    font-size: 13px;
+    gap: 8px;
+  }
+  .local {
+    font-size: 11.5px;
+    margin-top: 12px;
+  }
+  .attach,
+  .attached {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .examples {
+    padding: 22px 0 0;
+  }
+  .examples h2 {
+    font-size: 20px;
+  }
+  .examples p {
+    font-size: 14px;
+  }
+  .exampleGrid {
+    margin-top: 14px;
+    gap: 10px;
+  }
+  .exampleCard img {
+    width: 54px;
+  }
+  .exampleCard {
+    padding: 12px;
+    gap: 13px;
+    border-radius: 13px;
+  }
+  .exampleCard b {
+    font-size: 15px;
+  }
+  .exampleCard small {
+    margin-top: 2px;
+  }
+  .caseHead {
+    gap: 9px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    padding-top: 18px;
+  }
+  .caseHead > span:not(.mode) {
+    max-width: 56%;
+  }
+  .panelLink {
+    width: 100%;
+    font-size: 13px;
+  }
+  .steps {
+    margin-top: 15px;
+    gap: 6px;
+    justify-content: space-between;
+    padding: 12px 0;
+  }
+  .steps > a,
+  .steps > div {
+    font-size: 12px;
+    gap: 5px;
+    letter-spacing: -0.3px;
+  }
+  .steps span {
+    width: 21px;
+    height: 21px;
+    font-size: 11px;
+  }
+  .steps > * + *:before {
+    display: none;
+  }
+  .guideTitle h1,
+  .narrow h1 {
+    font-size: 29px;
+    margin-top: 21px;
+  }
+  .guideTitle p,
+  .narrow > p {
+    font-size: 14px;
+  }
+  .guideTitle,
+  .narrow > p {
+    margin-bottom: 17px;
+  }
+  .guide .sheet {
+    padding: 17px;
+    gap: 14px;
+  }
+  .guide .sheet h2 {
+    font-size: 18px;
+  }
+  .insight {
+    padding: 14px;
+    gap: 9px;
+    font-size: 15px;
+  }
+  .insight svg {
+    width: 18px;
+  }
+  .insight p {
+    font-size: 13px;
+  }
+  .narrow {
+    padding-top: 24px;
+  }
+  .guideActions {
+    gap: 16px;
+  }
+  .guideActions .next,
+  .narrow .next {
+    width: 100%;
+  }
+  .guideActions .next {
+    order: -1;
+  }
+  .guide .msgButtons .btn {
+    flex: 1 1 auto;
+  }
+  .unitTotal {
+    padding: 16px;
+  }
+  .msgButtons .btn {
+    font-size: 13px;
+    padding: 0 11px;
+  }
+  .unitEditor input {
+    padding: 8px;
+  }
+}
+@media (max-width: 370px) {
+  .steps span {
+    display: none;
+  }
+  .welcome h1 {
+    font-size: 28px;
+  }
+  .guide .composer .btn {
+    padding: 0 10px;
+  }
+  .guideNav .wrap {
+    gap: 9px;
+  }
+  .guideNav button {
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 821px) {
+  .welcome:after {
+    mask-image: linear-gradient(
+      90deg,
+      transparent 43%,
+      #0002 49%,
+      black 62%,
+      black 95%,
+      transparent
+    );
+  }
+}
+@media (max-width: 1120px) and (min-width: 821px) {
+  .welcome:after {
+    mask-image: linear-gradient(
+      90deg,
+      transparent 47%,
+      #0002 54%,
+      black 70%,
+      black 94%,
+      transparent
+    );
+  }
+}
+
+.bottomBack {
+  margin-top: 22px;
+}
+.balance {
+  margin-top: 12px;
+}
+.brief summary {
+  list-style-position: inside;
+}
+.guide .offer .pre {
+  max-height: 170px;
+  overflow: auto;
+}
+.quote-form .attention {
+  overflow-wrap: anywhere;
+}
