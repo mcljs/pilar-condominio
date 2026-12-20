@@ -434,6 +434,35 @@
 .responseSheet {
   margin-top: 16px;
 }
+.campaignPage {
+  display: grid;
+  gap: 16px;
+}
+.campaignHero {
+  display: grid;
+  gap: 12px;
+}
+.campaignHero h1 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 34px);
+}
+.campaignStory {
+  margin: 0;
+  color: #3a4f4c;
+  line-height: 1.55;
+}
+.thermometer {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f2faf7;
+  border: 1px solid #cce6dd;
+}
+.pickedQuote {
+  border-color: #0e9f76;
+  background: #f2faf7;
+}
 @media (max-width: 640px) {
   .financeGrid,
   .precheckSetup,

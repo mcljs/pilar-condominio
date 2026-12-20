@@ -2,8 +2,18 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { z } from "zod";
-import { validate, type FileCase } from "../src/model.ts";
-import { receive } from "../src/inspection.ts";
+import {
+  breakdown,
+  today,
+  total,
+  validate,
+  type CollectionAccount,
+  type Damage,
+  type FileCase,
+  type Milestone,
+  type Vote,
+} from "../src/model.ts";
+import { inspect, receive } from "../src/inspection.ts";
 
 export const roomIdSchema = z
   .string()
@@ -478,6 +488,306 @@ export async function heartbeatRoom(
   ];
   await driver.writePresence(roomId, members).catch(() => {});
   return { room: roomId, version: found.data.version, members };
+}
+
+export type PublicCampaignView = {
+  room: string;
+  version: number;
+  updatedAt: string;
+  demo: boolean;
+  name: string;
+  job?: string;
+  place: string;
+  date: string;
+  state: FileCase["state"];
+  allocation?: FileCase["allocation"];
+  unitCount: number;
+  headline: string;
+  story: string;
+  quorum: number;
+  damages: Damage[];
+  quotes: Array<{
+    id: string;
+    name: string;
+    total: number;
+    materials: number;
+    labor: number;
+    extra: number;
+    days: number;
+    selected: boolean;
+    pendingCount: number;
+    round: number;
+  }>;
+  funding: {
+    cost: number;
+    paid: number;
+    remaining: number;
+    percent: number;
+    rate?: number;
+    rateSource?: string;
+    rateDate?: string;
+    collectionAccount?: CollectionAccount;
+    pendingPledges: number;
+  };
+  votes: {
+    total: number;
+    approved: number;
+    observations: number;
+    against: number;
+    quorum: number;
+    recent: Vote[];
+  };
+  milestones: Milestone[];
+};
+
+export function buildPublicCampaignView(
+  f: FileCase,
+  meta: { room: string; version: number; updatedAt: string },
+): PublicCampaignView {
+  const { cost, paid, percent } = breakdown(f);
+  const votes = f.votes ?? [];
+  const quorum =
+    f.publicCampaign?.quorum ||
+    (f.allocation === "project" ? 5 : Math.max(1, Math.ceil(f.units.length / 2)));
+  return {
+    room: meta.room,
+    version: meta.version,
+    updatedAt: meta.updatedAt,
+    demo: f.demo,
+    name: f.name,
+    job: f.job,
+    place: f.place,
+    date: f.date,
+    state: f.state,
+    allocation: f.allocation,
+    unitCount: f.allocation === "project" ? 0 : f.units.length,
+    headline: f.publicCampaign?.headline || f.job || f.name,
+    story:
+      f.publicCampaign?.story ||
+      f.damages[0]?.note ||
+      `Proyecto comunitario en ${f.place} con presupuesto verificado y rendición de cuentas abierta.`,
+    quorum,
+    damages: f.damages,
+    quotes: f.quotes.map((q) => {
+      const r = inspect(f, q);
+      return {
+        id: q.id,
+        name: q.name,
+        total: total(q),
+        materials: q.materials,
+        labor: q.labor,
+        extra: q.extra || 0,
+        days: q.days,
+        selected: q.id === f.selected,
+        pendingCount: r.pending.length,
+        round: r.round,
+      };
+    }),
+    funding: {
+      cost,
+      paid,
+      remaining: Math.max(0, cost - paid),
+      percent,
+      rate: f.rate,
+      rateSource: f.rateSource,
+      rateDate: f.rateDate,
+      collectionAccount: f.collectionAccount,
+      pendingPledges: (f.pledges ?? []).filter((p) => p.status === "Pendiente")
+        .length,
+    },
+    votes: {
+      total: votes.length,
+      approved: votes.filter((v) => v.decision === "Aprueba").length,
+      observations: votes.filter((v) => v.decision === "Observación").length,
+      against: votes.filter((v) => v.decision === "En contra").length,
+      quorum,
+      recent: votes.slice(0, 20),
+    },
+    milestones: f.milestones ?? [],
+  };
+}
+
+export async function readPublicCampaign(
+  room: string,
+  driver = getDriver(),
+): Promise<PublicCampaignView> {
+  const roomId = roomIdSchema.parse(room);
+  const found = await driver.read(roomId);
+  if (!found || !found.data.file.publicCampaign?.enabled) {
+    throw new SyncError(
+      "Esta página pública no está habilitada por el equipo de la obra.",
+      404,
+    );
+  }
+  return buildPublicCampaignView(found.data.file, {
+    room: found.data.room,
+    version: found.data.version,
+    updatedAt: found.data.updatedAt,
+  });
+}
+
+const publicVoteSchema = z.object({
+  voter: z.string().trim().min(2).max(80),
+  unit: z.string().trim().max(40).optional(),
+  decision: z.enum(["Aprueba", "Observación", "En contra"]),
+  comment: z.string().trim().max(400).optional(),
+});
+
+export async function submitPublicVote(
+  input: { room: string; vote: unknown },
+  driver = getDriver(),
+) {
+  const roomId = roomIdSchema.parse(input.room);
+  const vote = publicVoteSchema.parse(input.vote);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const found = await driver.read(roomId);
+    if (!found || !found.data.file.publicCampaign?.enabled) {
+      throw new SyncError("La página pública de esta obra no está activa.", 404);
+    }
+    const existing = found.data.file.votes ?? [];
+    if (
+      existing.some(
+        (v) => v.voter.toLowerCase() === vote.voter.toLowerCase(),
+      )
+    ) {
+      throw new SyncError(
+        "Ya existe un voto registrado con ese nombre o unidad.",
+        409,
+      );
+    }
+    const nextFile = validate({
+      ...found.data.file,
+      votes: [
+        {
+          id: crypto.randomUUID(),
+          voter: vote.voter,
+          ...(vote.unit ? { unit: vote.unit } : {}),
+          decision: vote.decision,
+          ...(vote.comment ? { comment: vote.comment } : {}),
+          date: today(),
+        },
+        ...existing,
+      ],
+    });
+    const nowIso = new Date().toISOString();
+    const nextVersion = found.data.version + 1;
+    const nextStored: StoredRoom = {
+      ...found.data,
+      version: nextVersion,
+      updatedAt: nowIso,
+      file: nextFile,
+      activity: [
+        {
+          version: nextVersion,
+          at: nowIso,
+          author: vote.voter,
+          role: "Vecino" as const,
+          summary: `Registró respaldo: ${vote.decision}`,
+        },
+        ...found.data.activity,
+      ].slice(0, 50),
+    };
+    try {
+      await driver.update(roomId, nextStored, found.etag);
+      return buildPublicCampaignView(nextFile, {
+        room: roomId,
+        version: nextVersion,
+        updatedAt: nowIso,
+      });
+    } catch (err) {
+      if (err instanceof SyncError && err.status === 409 && attempt < 2) {
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw new SyncError("No se pudo registrar el voto. Intenta de nuevo.", 409);
+}
+
+const publicPledgeSchema = z.object({
+  contributor: z.string().trim().min(2).max(80),
+  unit: z.string().trim().max(40).optional(),
+  cents: z.int().positive().max(10_000_000_000),
+  amountBs: z.number().positive().max(1e12).optional(),
+  bank: z
+    .string()
+    .regex(/^0\d{3}$/)
+    .optional(),
+  ref: z.string().trim().min(3).max(60),
+  date: z.iso.date(),
+});
+
+export async function submitPublicPledge(
+  input: { room: string; pledge: unknown },
+  driver = getDriver(),
+) {
+  const roomId = roomIdSchema.parse(input.room);
+  const pledge = publicPledgeSchema.parse(input.pledge);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const found = await driver.read(roomId);
+    if (!found || !found.data.file.publicCampaign?.enabled) {
+      throw new SyncError("La página pública de esta obra no está activa.", 404);
+    }
+    const existing = found.data.file.pledges ?? [];
+    if (existing.some((p) => p.ref === pledge.ref)) {
+      throw new SyncError(
+        "Esa referencia de aporte ya fue reportada anteriormente.",
+        409,
+      );
+    }
+    const nextFile = validate({
+      ...found.data.file,
+      pledges: [
+        {
+          id: crypto.randomUUID(),
+          contributor: pledge.contributor,
+          ...(pledge.unit ? { unit: pledge.unit } : {}),
+          cents: pledge.cents,
+          ...(pledge.amountBs ? { amountBs: pledge.amountBs } : {}),
+          ...(pledge.bank ? { bank: pledge.bank } : {}),
+          ref: pledge.ref,
+          date: pledge.date,
+          status: "Pendiente" as const,
+        },
+        ...existing,
+      ],
+    });
+    const nowIso = new Date().toISOString();
+    const nextVersion = found.data.version + 1;
+    const nextStored: StoredRoom = {
+      ...found.data,
+      version: nextVersion,
+      updatedAt: nowIso,
+      file: nextFile,
+      activity: [
+        {
+          version: nextVersion,
+          at: nowIso,
+          author: pledge.contributor,
+          role: "Vecino" as const,
+          summary: `Reportó aporte pendiente (ref. ${pledge.ref})`,
+        },
+        ...found.data.activity,
+      ].slice(0, 50),
+    };
+    try {
+      await driver.update(roomId, nextStored, found.etag);
+      return {
+        ok: true,
+        campaign: buildPublicCampaignView(nextFile, {
+          room: roomId,
+          version: nextVersion,
+          updatedAt: nowIso,
+        }),
+      };
+    } catch (err) {
+      if (err instanceof SyncError && err.status === 409 && attempt < 2) {
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw new SyncError("No se pudo reportar el aporte. Intenta de nuevo.", 409);
 }
 
 export async function submitProviderAnswers(

@@ -171,6 +171,28 @@ function lighting(): FileCase {
     payments: [
       { unit: "Proyecto", cents: 30000, ref: "Fondo de prueba", date },
     ],
+    milestones: [
+      {
+        id: "m1",
+        title: "Anticipo y compra de 8 luminarias LED 50 W",
+        percent: 40,
+        status: "En curso",
+        note: "Sujeto a confirmar vigencia de la oferta y completar fondos.",
+      },
+      {
+        id: "m2",
+        title: "Instalación en altura y revisión de protecciones",
+        percent: 40,
+        status: "Pendiente",
+        note: "Requiere constancia técnica de pruebas eléctricas.",
+      },
+      {
+        id: "m3",
+        title: "Pruebas nocturnas, foto final y entrega",
+        percent: 20,
+        status: "Pendiente",
+      },
+    ],
   };
 }
 export function sample(index: number): FileCase {

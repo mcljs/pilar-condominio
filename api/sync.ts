@@ -3,8 +3,11 @@ import {
   createRoom,
   heartbeatRoom,
   pushRoom,
+  readPublicCampaign,
   readRoom,
   submitProviderAnswers,
+  submitPublicPledge,
+  submitPublicVote,
 } from "../server/sync-store.ts";
 import { errorPayload, queryParam, readJson, sendJson } from "../server/http.ts";
 
@@ -18,6 +21,10 @@ export default async function syncHandler(
   try {
     if (req.method === "GET") {
       const room = queryParam(req, "room") || "";
+      if (queryParam(req, "public") === "1") {
+        const campaign = await readPublicCampaign(room);
+        return sendJson(res, 200, campaign);
+      }
       const token =
         String(req.headers["x-pilar-token"] || "") ||
         queryParam(req, "token") ||
@@ -80,6 +87,20 @@ export default async function syncHandler(
             ids: string[];
             answers: Record<string, string>;
           },
+        });
+        return sendJson(res, 200, submitted);
+      }
+      if (action === "public_vote") {
+        const campaign = await submitPublicVote({
+          room: String(body.room || ""),
+          vote: body.vote,
+        });
+        return sendJson(res, 200, campaign);
+      }
+      if (action === "public_pledge") {
+        const submitted = await submitPublicPledge({
+          room: String(body.room || ""),
+          pledge: body.pledge,
         });
         return sendJson(res, 200, submitted);
       }

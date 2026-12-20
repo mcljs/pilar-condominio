@@ -1,8 +1,8 @@
 import { PDFDocument, StandardFonts, rgb, type PDFPage } from "pdf-lib";
 import { cases } from "./review.ts";
 import { checkedLetter, type CheckResult, type Reply } from "./corrections.ts";
-import type { Letter } from "./model.ts";
-import { rules } from "./inspection.ts";
+import { breakdown, today, usd, type FileCase, type Letter } from "./model.ts";
+import { inspect, rules } from "./inspection.ts";
 
 type Section = { label: string; description: string; source?: string };
 async function render(
@@ -197,5 +197,74 @@ export function responsePdf(letter: Letter, reply: Reply) {
     "Respuestas declaradas por el proveedor. Compruebe la identidad del remitente, la cotización original y los importes antes de registrar la oferta.",
     sections,
     reply,
+  );
+}
+
+export function minutesPdf(f: FileCase) {
+  const { quote, cost, paid, percent } = breakdown(f);
+  const votes = f.votes ?? [];
+  const approved = votes.filter((v) => v.decision === "Aprueba").length;
+  const obs = votes.filter((v) => v.decision === "Observación").length;
+  const against = votes.filter((v) => v.decision === "En contra").length;
+  const quorum =
+    f.publicCampaign?.quorum ||
+    (f.allocation === "project" ? 5 : Math.max(1, Math.ceil(f.units.length / 2)));
+  const milestones = f.milestones ?? [];
+  const pendingReview = quote ? inspect(f, quote).pending.length : 0;
+
+  const sections: Section[] = [
+    {
+      label: "Resumen de la obra y oferta de referencia",
+      description: `${f.job || f.name} en ${f.place}. Estado: ${f.state}. ${
+        quote
+          ? `Oferta de referencia: ${quote.name} por ${usd(cost)} USD (${quote.days || "plazo por confirmar"} días; ${pendingReview} puntos abiertos en revisión documental).`
+          : "Sin presupuesto seleccionado."
+      }`,
+      source: `Presupuestos evaluados: ${f.quotes.length} · Evidencias registradas: ${f.damages.length}`,
+    },
+    {
+      label: "Estado de fondos y brecha financiera",
+      description: `Meta estimada: ${usd(cost)} USD. Recaudado verificado: ${usd(paid)} USD (${percent}%). Saldo por cubrir: ${usd(Math.max(0, cost - paid))} USD.${
+        f.rate
+          ? ` Tasa de referencia: ${f.rate} Bs./USD (${f.rateSource || "manual"}).`
+          : ""
+      }`,
+      source:
+        f.allocation === "project"
+          ? "Presupuesto comunitario global"
+          : `Reparto entre ${f.units.length} viviendas`,
+    },
+    {
+      label: "Respaldo comunitario y quórum",
+      description: `Aprobaciones: ${approved} de ${quorum} requeridas para quórum (${approved >= quorum ? "quórum alcanzado" : "quórum pendiente"}). Observaciones: ${obs}. En contra: ${against}.`,
+      source: votes.length
+        ? votes
+            .slice(0, 10)
+            .map(
+              (v) =>
+                `${v.date} · ${v.voter} (${v.decision})${v.comment ? ": " + v.comment : ""}`,
+            )
+            .join(" | ")
+        : "Sin respaldos registrados todavía.",
+    },
+    {
+      label: "Plan de hitos y rendición de cuentas",
+      description: milestones.length
+        ? milestones
+            .map(
+              (m, i) =>
+                `${i + 1}. ${m.title} (${m.percent}%) — ${m.status}${m.date ? " el " + m.date : ""}${m.photo ? " [con foto]" : ""}`,
+            )
+            .join(" · ")
+        : "Sin hitos cargados todavía.",
+      source: `Hitos completados: ${milestones.filter((m) => m.status === "Completado").length} de ${milestones.length}`,
+    },
+  ];
+
+  return render(
+    "Acta de respaldo y rendición",
+    `${f.demo ? "EJEMPLO · " : ""}${f.name} · ${f.id} · Emitida el ${today()}`,
+    "Documento de transparencia para la comunidad y entidades financiadoras. Resume presupuestos comparados, respaldo vecinal, fondos verificados e hitos de ejecución sin divulgar recibos individuales.",
+    sections,
   );
 }

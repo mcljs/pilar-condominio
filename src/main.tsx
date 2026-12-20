@@ -86,6 +86,7 @@ import {
 } from "./sync.ts";
 import { SyncPanel } from "./sync-panel.tsx";
 import { FinancePanel } from "./finance-panel.tsx";
+import { GovernancePanel, PendingPledgesPanel } from "./governance.tsx";
 
 const links = [
   ["/panel", "Resumen", LayoutDashboard],
@@ -828,30 +829,33 @@ function App() {
                 </section>
               )}
               {current === "/acuerdos" && (
-                <section className="panel">
-                  <Title title="Bitácora de la obra" />
-                  <div className="pad">
-                    <button
-                      className="btn"
-                      onClick={() => open("Compartir resumen")}
-                    >
-                      <MessageCircle />
-                      Compartir por WhatsApp
-                    </button>
-                    {f.notes.map((n) => (
-                      <article key={n.id}>
-                        <small>
-                          {fmt(n.date)} · {n.source}
-                        </small>
-                        <h3>{n.title}</h3>
-                        <p className="pre">{n.body}</p>
-                      </article>
-                    ))}
-                    {!f.notes.length && (
-                      <Empty text="Registra una decisión o pega un extracto de WhatsApp con autorización." />
-                    )}
-                  </div>
-                </section>
+                <>
+                  <section className="panel">
+                    <Title title="Bitácora de la obra" />
+                    <div className="pad">
+                      <button
+                        className="btn"
+                        onClick={() => open("Compartir resumen")}
+                      >
+                        <MessageCircle />
+                        Compartir por WhatsApp
+                      </button>
+                      {f.notes.map((n) => (
+                        <article key={n.id}>
+                          <small>
+                            {fmt(n.date)} · {n.source}
+                          </small>
+                          <h3>{n.title}</h3>
+                          <p className="pre">{n.body}</p>
+                        </article>
+                      ))}
+                      {!f.notes.length && (
+                        <Empty text="Registra una decisión o pega un extracto de WhatsApp con autorización." />
+                      )}
+                    </div>
+                  </section>
+                  <GovernancePanel f={f} save={(next) => save(next)} />
+                </>
               )}
               {current === "/presupuestos" && (
                 <section className="panel">
@@ -1005,6 +1009,7 @@ function App() {
                           )}
                         </div>
                       </section>
+                      <PendingPledgesPanel f={f} save={(next) => save(next)} />
                       <FinancePanel f={f} save={(next) => save(next)} />
                     </>
                   )}

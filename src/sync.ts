@@ -284,3 +284,57 @@ export async function apiProviderSubmit(
     recorded: number;
   };
 }
+
+export async function apiFetchPublicCampaign(room: string) {
+  const res = await fetch(
+    `/api/sync?room=${encodeURIComponent(room)}&public=1`,
+    { cache: "no-store" },
+  );
+  const data = await res.json();
+  if (!res.ok) throw Error(data.error || "No se pudo abrir la página pública.");
+  return data as import("../server/sync-store.ts").PublicCampaignView;
+}
+
+export async function apiSubmitPublicVote(
+  room: string,
+  vote: {
+    voter: string;
+    unit?: string;
+    decision: "Aprueba" | "Observación" | "En contra";
+    comment?: string;
+  },
+) {
+  const res = await fetch("/api/sync", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "public_vote", room, vote }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw Error(data.error || "No se pudo registrar el respaldo.");
+  return data as import("../server/sync-store.ts").PublicCampaignView;
+}
+
+export async function apiSubmitPublicPledge(
+  room: string,
+  pledge: {
+    contributor: string;
+    unit?: string;
+    cents: number;
+    amountBs?: number;
+    bank?: string;
+    ref: string;
+    date: string;
+  },
+) {
+  const res = await fetch("/api/sync", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "public_pledge", room, pledge }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw Error(data.error || "No se pudo reportar el aporte.");
+  return data as {
+    ok: true;
+    campaign: import("../server/sync-store.ts").PublicCampaignView;
+  };
+}

@@ -28,12 +28,12 @@ await page.setContent(
   `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Pilar · Propuesta de piloto</title><style>
 @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;padding:41px 52px;color:#162e35;font:15px/1.44 Arial}header,footer{display:flex;align-items:center;gap:9px}header b{font-size:32px;letter-spacing:-1px}header span{margin-left:auto;color:#0c715e;font-weight:bold;letter-spacing:1px;font-size:12px}h1{font-size:34px;line-height:1.09;letter-spacing:-1.35px;max-width:620px;margin:23px 0 11px}p{margin:0;color:#40565c}img{width:100%;display:block;border:1px solid #dce5e5;border-radius:12px;margin:21px 0 0}figcaption{font-size:12px;color:#63777b;margin-top:6px}section{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:20px 0}h2{font-size:18px;letter-spacing:-.3px;margin:0 0 5px}section p{font-size:14px}footer{border-top:1px solid #b4cfca;padding-top:14px;justify-content:space-between;font-size:14px;color:#587070}a{font-weight:bold;color:#0a745e;text-decoration:none}
 </style></head><body>
-<header>${logo}<b>Pilar</b><span>DESARROLLO DE SOFTWARE　 /　 MVP</span></header>
-<h1>¿Cuánto falta para ejecutar la obra?</h1>
-<p>Pilar compara cotizaciones con el alcance acordado, organiza respuestas de proveedores y prepara una ficha de financiamiento con el costo, los fondos reunidos y los puntos pendientes.</p>
-<img src="data:image/png;base64,${screenshot}"><figcaption>MVP disponible en móvil y escritorio. Los cuatro casos de inicio usan datos ficticios.</figcaption>
-<section><div><h2>Ocho luminarias para una calle</h2><p>Una oferta de USD 1.000 sube a USD 1.180 al sumar la instalación en altura. La alternativa cuesta USD 1.140. Con USD 300 reunidos, la comunidad documenta una brecha de USD 840 e identifica las condiciones por confirmar.</p></div><div><h2>Qué financiaría el piloto</h2><p>Proponemos 12 semanas para incorporar cuentas, permisos y trazabilidad, y probar el flujo con tres comunidades por convocar. La meta es reducir en 30 % el tiempo de preparación, con repartos que coincidan al centavo con cada presupuesto.</p></div></section>
-<footer><a href="${url}">Probar Pilar　↗　pilar-condominio.vercel.app</a><span>Venezuela　 /　 Diciembre de 2026</span></footer>
+<header>${logo}<b>Pilar</b><span>DESARROLLO DE SOFTWARE + IA　 /　 MVP EN PRODUCCIÓN</span></header>
+<h1>Obras comunitarias con auditoría IA y transparencia financiera</h1>
+<p>Pilar compara cotizaciones con el alcance acordado, emite cartas de correcciones PDF con prechequeo para proveedores, audita costos ocultos con IA y publica una página de financiamiento en vivo con respaldo comunitario, tasa BCV, Pago Móvil e hitos.</p>
+<img src="data:image/png;base64,${screenshot}"><figcaption>Aplicación publicada en móvil y escritorio (pilar-condominio.vercel.app) y código abierto en github.com/mcljs/pilar-condominio.</figcaption>
+<section><div><h2>Ya operativo en producción</h2><p>Colaboración sincronizada en Vercel Blob, auditoría IA con Gemini 2.5 Flash, ciclo CrossBeam de cartas y respuestas PDF (/prechequeo), página pública de apoyo (/obra) con votación y quórum, tasa BCV en vivo, SMS Pago Móvil, API ViPPO y servidor MCP con 32 herramientas.</p></div><div><h2>Qué financiaría el piloto (12 semanas)</h2><p>Validación de campo con tres comunidades venezolanas, autenticación formal por roles (tesorería y contraloría), activación bancaria comercial de ViPPO y medición de ahorro de tiempo y detección de costos omitidos.</p></div></section>
+<footer><a href="${url}">Probar Pilar　↗　pilar-condominio.vercel.app</a><span>github.com/mcljs/pilar-condominio　 /　 Dic. 2026</span></footer>
 </body></html>`,
   { waitUntil: "networkidle" },
 );

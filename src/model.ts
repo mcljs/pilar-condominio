@@ -104,6 +104,65 @@ export const caseSchema = z.object({
       recommendation: z.string().trim().min(1).max(1200),
     })
     .optional(),
+  publicCampaign: z
+    .object({
+      enabled: z.boolean(),
+      headline: z.string().trim().min(4).max(160).optional(),
+      story: z.string().trim().max(1200).optional(),
+      quorum: z.int().min(1).max(500).optional(),
+    })
+    .optional(),
+  votes: z
+    .array(
+      z.object({
+        id: label,
+        voter: label,
+        unit: label.optional(),
+        decision: z.enum(["Aprueba", "Observación", "En contra"]),
+        comment: z.string().max(400).optional(),
+        date,
+      }),
+    )
+    .max(500)
+    .optional(),
+  pledges: z
+    .array(
+      z.object({
+        id: label,
+        contributor: label,
+        unit: label.optional(),
+        cents: money.positive(),
+        amountBs: z.number().positive().max(1e12).optional(),
+        bank: z
+          .string()
+          .regex(/^0\d{3}$/)
+          .optional(),
+        ref: label,
+        date,
+        status: z.enum(["Pendiente", "Aprobado", "Rechazado"]),
+        vippoNote: z.string().max(400).optional(),
+        reviewedBy: label.optional(),
+      }),
+    )
+    .max(500)
+    .optional(),
+  milestones: z
+    .array(
+      z.object({
+        id: label,
+        title: label,
+        percent: z.int().min(0).max(100),
+        status: z.enum(["Pendiente", "En curso", "Completado"]),
+        date: date.optional(),
+        note: z.string().max(800).optional(),
+        photo: z
+          .string()
+          .regex(/^(?:\/d[0-5]\.jpg|data:image\/jpeg;base64,[\w+/=]+|)$/)
+          .optional(),
+      }),
+    )
+    .max(20)
+    .optional(),
   allocation: z.enum(["equal", "document", "project"]).optional(),
   name: label,
   place: label,
@@ -193,6 +252,9 @@ export type Quote = FileCase["quotes"][number];
 export type Payment = FileCase["payments"][number];
 export type CollectionAccount = NonNullable<FileCase["collectionAccount"]>;
 export type AiReport = NonNullable<FileCase["aiReport"]>;
+export type Vote = NonNullable<FileCase["votes"]>[number];
+export type Pledge = NonNullable<FileCase["pledges"]>[number];
+export type Milestone = NonNullable<FileCase["milestones"]>[number];
 export const total = (q?: Quote) =>
   q ? q.labor + q.materials + (q.extra ?? 0) + (q.unspecified ?? 0) : 0;
 export const usd = (n: number) =>

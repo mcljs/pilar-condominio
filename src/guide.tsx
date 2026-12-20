@@ -54,6 +54,8 @@ import { FundingCard } from "./funding-card.tsx";
 import { draft, inspect } from "./inspection.ts";
 import { ReviewPage, Provider, ReviewLink } from "./revision.tsx";
 import { PrecheckPage } from "./precheck.tsx";
+import { CampaignPage } from "./campaign.tsx";
+import { PublicCampaignCard } from "./governance.tsx";
 import { AiPanel } from "./ai-panel.tsx";
 import { aiDraftProposal } from "./ai.ts";
 import { apiFetchBcvRate } from "./finance.ts";
@@ -67,6 +69,7 @@ export const paths = [
   "/revision",
   "/responder",
   "/prechequeo",
+  "/obra",
 ];
 type Open = (name: string, id?: string) => void;
 type Props = {
@@ -1108,7 +1111,7 @@ function Split({ f, open, store }: Props) {
     </>
   );
 }
-function Final({ f, open, exportPdf, busy }: Props) {
+function Final({ f, open, exportPdf, busy, binding, store }: Props) {
   const { cost } = breakdown(f);
   const [text, set] = useState(() => draft(f));
   const [pitch, setPitch] = useState("");
@@ -1199,6 +1202,13 @@ function Final({ f, open, exportPdf, busy }: Props) {
         </section>
         <section className="sheet">
           <FundingCard f={f} />
+          <hr />
+          <PublicCampaignCard
+            f={f}
+            binding={binding}
+            store={store}
+            open={open}
+          />
           <hr />
           <h2>Expediente interno</h2>
           <p>
@@ -1337,6 +1347,10 @@ export function Guide(props: Props) {
       ) : path === "/prechequeo" ? (
         <div className="journey wrap">
           <PrecheckPage />
+        </div>
+      ) : path === "/obra" ? (
+        <div className="journey wrap">
+          <CampaignPage f={f} />
         </div>
       ) : (
         <div className="journey wrap">

@@ -10,10 +10,14 @@ import {
   getDriver,
   heartbeatRoom,
   pushRoom,
+  readPublicCampaign,
   readRoom,
   submitProviderAnswers,
+  submitPublicPledge,
+  submitPublicVote,
   SyncError,
 } from "../server/sync-store.ts";
+import { minutesPdf } from "../src/letter-pdf.ts";
 import {
   AiError,
   runAuditCase,
@@ -406,4 +410,106 @@ test("Venezuelan financial integration formats Banesco/Mercantil SMS and validat
   assert.equal(checked.matched, true);
   assert.equal(checked.mode, "sandbox");
   assert.equal(checked.code, 0);
+});
+
+test("public campaign fails closed until enabled, hides private receipts, accepts votes and pending pledges, and exports minutes PDF", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "pilar-campaign-test-"));
+  const driver = getDriver(dir);
+  const f = sample(5);
+
+  const created = await createRoom(
+    { file: f, author: "Junta", role: "Coordinación" },
+    driver,
+  );
+
+  // Disabled by default -> 404
+  await assert.rejects(
+    () => readPublicCampaign(created.room, driver),
+    (err: unknown) => err instanceof SyncError && err.status === 404,
+  );
+
+  // Enable public campaign
+  const enabledFile = {
+    ...f,
+    publicCampaign: {
+      enabled: true,
+      headline: "Alumbrado Calle 3 · Campaña transparente",
+      story: "Ocho luminarias LED 50 W con garantía de 12 meses.",
+      quorum: 3,
+    },
+  };
+  await pushRoom(
+    {
+      room: created.room,
+      token: created.token,
+      baseVersion: 1,
+      file: enabledFile,
+      author: "Junta",
+      summary: "Habilitó página pública",
+    },
+    driver,
+  );
+
+  const pub = await readPublicCampaign(created.room, driver);
+  assert.equal(pub.funding.paid, 30000);
+  assert.equal(pub.funding.remaining, 84000);
+  assert.equal(pub.milestones.length, 3);
+  // Private payment reference ("Fondo de prueba") must NOT leak in public payload
+  assert.equal(JSON.stringify(pub).includes("Fondo de prueba"), false);
+
+  // Submit public vote
+  const afterVote = await submitPublicVote(
+    {
+      room: created.room,
+      vote: {
+        voter: "Casa 12 · Luis",
+        decision: "Aprueba",
+        comment: "Excelente comparación de ofertas.",
+      },
+    },
+    driver,
+  );
+  assert.equal(afterVote.votes.approved, 1);
+
+  // Duplicate voter rejected
+  await assert.rejects(
+    () =>
+      submitPublicVote(
+        {
+          room: created.room,
+          vote: { voter: "Casa 12 · Luis", decision: "Aprueba" },
+        },
+        driver,
+      ),
+    (err: unknown) => err instanceof SyncError && err.status === 409,
+  );
+
+  // Submit public pledge (remains pending, does NOT auto-credit paid balance!)
+  const pledged = await submitPublicPledge(
+    {
+      room: created.room,
+      pledge: {
+        contributor: "Vecino solidario",
+        cents: 5000,
+        bank: "0134",
+        ref: "99887766",
+        date: "2026-12-20",
+      },
+    },
+    driver,
+  );
+  assert.equal(pledged.ok, true);
+  assert.equal(pledged.campaign.funding.paid, 30000);
+  assert.equal(pledged.campaign.funding.pendingPledges, 1);
+
+  // Minutes PDF generates cleanly
+  const roomState = await readRoom(
+    { room: created.room, token: created.token },
+    driver,
+  );
+  assert.equal(roomState.unchanged, false);
+  if (!roomState.unchanged) {
+    const pdfBytes = await minutesPdf(roomState.file);
+    assert.ok(pdfBytes.byteLength > 1000);
+  }
 });
